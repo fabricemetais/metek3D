@@ -1,0 +1,463 @@
+<!-- include A-Frame obviously -->
+<script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
+<!-- Pour les animations -->
+<script src="https://cdn.jsdelivr.net/npm/aframe-extras@6.1.1/dist/aframe-extras.min.js"></script> 
+<!-- include ar.js for A-Frame -->
+<script src="https://jeromeetienne.github.io/AR.js/aframe/build/aframe-ar.js"></script>
+<body style='margin : 0px; overflow: hidden;'>
+  <a-scene embedded arjs> 
+
+    <a-assets>
+
+
+     
+ <!--       -->
+       <a-asset-item id="metek-glb" src="metek.glb"></a-asset-item>
+       <a-asset-item id="seagull-glb" src="seagull.glb"> </a-asset-item>
+
+      </a-assets>
+    
+
+    <a-entity id="seagull-flock" seagull-flock scale="0.1 0.1 0.1"></a-entity>    
+<a-entity tout animation='from: 0 0 0; to: 0 0 0' tout>
+
+<a-entity metek-pivot position="0 0 0" animation='from: 0 90 0; to: 0 0 0' metek>
+
+  <a-entity
+    gltf-model="#metek-glb"
+    position="0 0 0"
+    scale="0.1 0.1 0.1">
+  </a-entity>
+
+</a-entity>
+
+
+<a-entity
+  gltf-model="#seagull-glb"
+  position="0 0 0"
+    scale="0.02 0.02 0.02"
+  animation-mixer="clip: Seagull_Flap; loop: repeat">
+</a-entity>
+
+
+
+
+
+  <!--
+      <a-entity rotation="0 0 0" position='0 1.5 0' animation='from: 0 90 0; to: 0 0 0' dolphin1-container>
+        <a-entity obj-model="obj: #dolphin-obj" scale="0.002 0.002 0.002" position='0 1 0' animation='from: 0 90 0; to: 0 0 0' dolphin1 ></a-entity>
+
+
+
+
+      </a-entity>
+      <a-entity obj-model="obj: #dolphin-obj" scale="0.002 0.002 0.002" rotation="0 0 120" position='0 0.5 -0.2' animation='from: 0 90 0; to: 0 0 0' dolphin2></a-entity>
+      <a-entity obj-model="obj: #dolphin-obj" scale="0.002 0.002 0.002" rotation="0 0 240" position='0 0.5 0.2' animation='from: 0 90 0; to: 0 0 0' dolphin3></a-entity>
+      
+      -->
+      
+      <a-entity
+  light="type: ambient; color: #ffffff; intensity: 5">
+</a-entity>
+
+<a-entity
+  light="type: directional; color: #ff7043; intensity: 100"
+  >
+</a-entity>
+
+
+    </a-entity>
+    
+      <script>
+        AFRAME.registerComponent('dolphin1-container', {
+          tick: function() {
+            this.el.object3D.rotation.z += -Math.PI * 2 / 180
+            }
+        });
+      </script>
+
+<script>
+  AFRAME.registerComponent('dolphin1', {
+    tick: function() {
+      this.el.object3D.rotation.z += -Math.PI * 8 / 180
+      }
+  });
+</script>
+
+
+<script>
+    AFRAME.registerComponent('dolphin2', {
+        
+      tick: function() {
+        this.el.object3D.rotation.z += -Math.PI * 4 / 180
+        }
+    });
+  </script>
+
+
+
+<script>
+    AFRAME.registerComponent('dolphin3', {
+
+      tick: function() {
+        this.el.object3D.rotation.z += -Math.PI * 4 / 180
+        }
+    });
+  </script>
+
+
+
+<script>
+  AFRAME.registerComponent('metek', {
+    init: function() {
+      this.startTime = performance.now();
+    },
+
+    tick: function() {
+      var t = (performance.now() - this.startTime) / 1000;
+
+      var amplitudeX = 15 * Math.PI / 180;
+      var amplitudeZ = 10 * Math.PI / 180;
+
+      var periodX = 4;
+      var periodZ = 5;
+
+      this.el.object3D.rotation.x =
+        amplitudeX * Math.sin(2 * Math.PI * t / periodX);
+
+      this.el.object3D.rotation.z =
+        amplitudeZ * Math.sin(2 * Math.PI * t / periodZ + Math.PI / 3);
+    }
+  });
+</script>
+
+
+<script>
+    AFRAME.registerComponent('tout', {
+
+      tick: function() {
+        this.el.object3D.rotation.y += -Math.PI * 0.4 / 180
+        }
+    });
+  </script>
+  
+  
+  
+  <!-- script des mouettes -->
+  
+  <script>
+AFRAME.registerComponent('seagull-flock', {
+
+  init: function () {
+
+    const count = 3;
+
+    for (let i = 0; i < count; i++) {
+
+      const gull = document.createElement('a-entity');
+
+      // Position initiale
+      gull.object3D.position.set(
+        (Math.random() - 0.5) * 4,
+        1.5 + Math.random() * 4,
+        (Math.random() - 0.5) * 4
+      );
+
+      // Taille
+      const scale = 0.9 + Math.random() * 0.2;
+      gull.setAttribute('scale', `${scale} ${scale} ${scale}`);
+
+      gull.setAttribute('gltf-model', '#seagull-glb');
+
+      // Le battement sera contrôlé par le script
+      gull.setAttribute(
+        'animation-mixer',
+        'clip: Seagull_Flap; loop: repeat; timeScale: 2'
+      );
+
+      // Paramètres propres à chaque mouette
+      gull.userData = {
+
+        // Vitesse
+        speed: 4 + Math.random() * 3,
+
+        // Direction actuelle
+        velocity: new THREE.Vector3(
+          Math.random() - 0.5,
+          0,
+          Math.random() - 0.5
+        ).normalize(),
+
+        // Direction cible
+        target: new THREE.Vector3(),
+
+        // Temps avant de choisir une nouvelle direction
+        changeDirection: 0.5 + Math.random() * 2,
+
+        // Altitude
+        minHeight: 1,
+        maxHeight: 5 + Math.random() * 3,
+
+        // Phase pour les mouvements irréguliers
+        phase: Math.random() * Math.PI * 2,
+
+        // Roulis
+        roll: 0,
+
+        // État des ailes
+        flyingWithWings: true,
+        wingTimer: 0,
+
+        // Prochaine durée de battement / plané
+        wingDuration: 0
+      };
+
+      this.el.appendChild(gull);
+
+      this.chooseNewTarget(gull);
+      this.setWingState(gull, true);
+    }
+  },
+
+
+  // --------------------------------------------------
+  // Nouvelle direction
+  // --------------------------------------------------
+
+  chooseNewTarget: function (gull) {
+
+    const d = gull.userData;
+
+    d.target.set(
+      (Math.random() - 0.5) * 6,
+      d.minHeight + Math.random() * (d.maxHeight - d.minHeight),
+      (Math.random() - 0.5) * 6
+    );
+
+    d.changeDirection = 3 + Math.random() * 5;
+  },
+
+
+  // --------------------------------------------------
+  // Battement / plané
+  // --------------------------------------------------
+
+  setWingState: function (gull, flyingWithWings) {
+
+    const d = gull.userData;
+
+    d.flyingWithWings = flyingWithWings;
+
+    const mixer = gull.components['animation-mixer'];
+
+    if (mixer && mixer.mixer) {
+      mixer.mixer.timeScale = flyingWithWings ? 2 : 0;
+    }
+
+    // Battement relativement court
+    if (flyingWithWings) {
+      d.wingDuration = 1 + Math.random() * 2;
+    }
+
+    // Long plané
+    else {
+      d.wingDuration = 4 + Math.random() * 10;
+    }
+
+    d.wingTimer = 0;
+  },
+
+
+  // --------------------------------------------------
+  // Animation
+  // --------------------------------------------------
+
+  tick: function (time, delta) {
+
+    const dt = Math.min(delta / 1000, 0.05);
+    const t = time / 1000;
+
+    Array.from(this.el.children).forEach(gull => {
+
+      const d = gull.userData;
+
+      // -----------------------------------------------
+      // Gestion du battement des ailes
+      // -----------------------------------------------
+
+      d.wingTimer += dt;
+
+      if (d.wingTimer > d.wingDuration) {
+
+        // Environ 20% du temps : battement
+        // Environ 80% : plané
+        this.setWingState(
+          gull,
+          Math.random() < 0.20
+        );
+      }
+
+
+      // -----------------------------------------------
+      // Changement de direction
+      // -----------------------------------------------
+
+      d.changeDirection -= dt;
+
+      if (d.changeDirection <= 0) {
+        this.chooseNewTarget(gull);
+      }
+
+
+      // -----------------------------------------------
+      // Direction vers la cible
+      // -----------------------------------------------
+
+      const position = gull.object3D.position;
+
+      const desired = new THREE.Vector3()
+        .subVectors(d.target, position)
+        .normalize();
+
+
+      // -----------------------------------------------
+      // Virages progressifs
+      // -----------------------------------------------
+
+      d.velocity.lerp(
+        desired,
+        0.5 * dt
+      );
+
+      d.velocity.normalize();
+
+
+      // -----------------------------------------------
+      // Volutes / oscillations latérales
+      // -----------------------------------------------
+
+      const side = new THREE.Vector3(
+        -d.velocity.z,
+        0,
+        d.velocity.x
+      );
+
+      const spiral =
+        Math.sin(t * 0.7 + d.phase) * 0.35 +
+        Math.sin(t * 1.3 + d.phase) * 0.15;
+
+      d.velocity.add(
+        side.multiplyScalar(spiral * dt)
+      );
+
+      d.velocity.normalize();
+
+
+      // -----------------------------------------------
+      // Mouvement
+      // -----------------------------------------------
+
+      position.addScaledVector(
+        d.velocity,
+        d.speed * dt
+      );
+
+
+      // -----------------------------------------------
+      // Limites autour du bateau
+      // -----------------------------------------------
+
+      const limit = 8;
+
+      if (position.x > limit) {
+        d.target.x = -6;
+      }
+
+      if (position.x < -limit) {
+        d.target.x = 6;
+      }
+
+      if (position.z > limit) {
+        d.target.z = -6;
+      }
+
+      if (position.z < -limit) {
+        d.target.z = 6;
+      }
+
+
+      // -----------------------------------------------
+      // Hauteur : oscillation supplémentaire
+      // -----------------------------------------------
+
+      const altitudeWave =
+        Math.sin(t * 0.35 + d.phase) * 1.2 +
+        Math.sin(t * 0.83 + d.phase) * 0.5;
+
+      // La cible détermine principalement la hauteur,
+      // mais on ajoute une variation naturelle.
+      d.target.y += altitudeWave * 0.002;
+
+      position.y = THREE.MathUtils.clamp(
+        position.y,
+        d.minHeight,
+        d.maxHeight
+      );
+
+
+      // -----------------------------------------------
+      // Orientation de la mouette
+      // -----------------------------------------------
+
+      const vx = d.velocity.x;
+      const vy = d.velocity.y;
+      const vz = d.velocity.z;
+
+      const horizontalSpeed =
+        Math.sqrt(vx * vx + vz * vz);
+
+      // Direction horizontale
+      const yaw = Math.atan2(vx, -vz);
+
+      // Montée / descente
+      const pitch = Math.atan2(
+        vy,
+        horizontalSpeed
+      );
+
+
+      // -----------------------------------------------
+      // Roulis important
+      // -----------------------------------------------
+
+      const desiredRoll =
+        Math.sin(t * 0.55 + d.phase) * 0.55 +
+        Math.sin(t * 1.1 + d.phase * 1.7) * 0.25;
+
+      d.roll +=
+        (desiredRoll - d.roll) * 2.5 * dt;
+
+
+      gull.object3D.rotation.set(
+        pitch,
+        yaw,
+        d.roll
+      );
+
+    });
+  }
+});
+</script>
+
+
+
+<!-- define a camera which will move according to the marker position -->
+    <a-marker-camera type="pattern" url="pattern-marker_metek.patt"></a-marker-camera>
+ </a-scene>
+
+
+ 
+
+
+
+</body>
