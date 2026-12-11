@@ -19,7 +19,7 @@
     
 
     <a-entity id="seagull-flock" seagull-flock scale="0.1 0.1 0.1"></a-entity>    
-<a-entity tout animation='from: 0 0 0; to: 0 0 0' tout>
+<a-entity>
 
 <a-entity metek-pivot position="0 0 0" animation='from: 0 90 0; to: 0 0 0' metek>
 
@@ -117,29 +117,17 @@
       var t = (performance.now() - this.startTime) / 1000;
 
       var amplitudeX = 15 * Math.PI / 180;
-      var amplitudeZ = 10 * Math.PI / 180;
 
       var periodX = 4;
-      var periodZ = 5;
 
       this.el.object3D.rotation.x =
         amplitudeX * Math.sin(2 * Math.PI * t / periodX);
 
-      this.el.object3D.rotation.z =
-        amplitudeZ * Math.sin(2 * Math.PI * t / periodZ + Math.PI / 3);
     }
   });
 </script>
 
 
-<script>
-    AFRAME.registerComponent('tout', {
-
-      tick: function() {
-        this.el.object3D.rotation.y += -Math.PI * 0.4 / 180
-        }
-    });
-  </script>
   
   
   
